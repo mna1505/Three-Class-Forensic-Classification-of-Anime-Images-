@@ -123,7 +123,7 @@ Jika Anda menggunakan kode atau mengacu pada eksperimen ini, silakan sitasi kary
 ```bibtex
 @article{putra2026threeclass,
   title={Three-Class Forensic Classification of Anime Images (Real, Inpainting, Text2Image) Using CNN, Vision Transformer, and Hybrid Architectures},
-  author={Putra, Ricky Eka and Aziz, Muhammad Naufal},
+  author={Ricky Eka Putra and Muhammad Naufal Aziz},
   institution={Department of Informatics, Universitas Negeri Surabaya},
   year={2026}
 }
