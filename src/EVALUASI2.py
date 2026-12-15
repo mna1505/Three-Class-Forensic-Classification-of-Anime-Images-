@@ -38,24 +38,6 @@ VALID_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 # SINKRONISASI ARSITEKTUR MODEL BARU (DARI TRAININ2.PY)
 # ============================================================
 
-class StandaloneEfficientNetV2S(nn.Module):
-    """Model EfficientNetV2-S Murni (~24 Juta Parameter)"""
-    def __init__(self, num_classes=NUM_CLASSES, pretrained=False):
-        super().__init__()
-        self.model = timm.create_model("tf_efficientnetv2_s", pretrained=pretrained, num_classes=num_classes)
-
-    def forward(self, x): 
-        return self.model(x)
-
-class StandaloneCoAtNet0(nn.Module):
-    """Model CoAtNet Hybrid (~28 Juta Parameter)"""
-    def __init__(self, num_classes=NUM_CLASSES, pretrained=False):
-        super().__init__()
-        self.model = timm.create_model("coatnet_nano_rw_224", pretrained=pretrained, num_classes=num_classes)
-
-    def forward(self, x): 
-        return self.model(x)
-
 class StandaloneSwinTiny(nn.Module):
     def __init__(self, num_classes=NUM_CLASSES, pretrained=False):
         super().__init__()
@@ -334,7 +316,7 @@ def evaluate_model(model_name, model, test_loader, device, results_dir, target_s
 def main():
     set_seed()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[SYSTEM] Pipeline Evaluasi 6 Model Baru Aktif Pada: {device}")
+    print(f"[SYSTEM] Pipeline Evaluasi 4 Model Baru Aktif Pada: {device}")
 
     current_file = Path(__file__).resolve()
     ROOT_DIR = current_file.parent.parent if current_file.parent.name == "src" else current_file.parent
@@ -347,10 +329,8 @@ def main():
         test_path = splits_dir / "validation"
         print(f"[!] Warning: Folder 'test' tidak ditemukan. Menggunakan: {test_path}")
 
-    # SINKRONISASI CHECKPOINT MODEL DARI KODE TRAININ2.PY (SUDAH FIXED 6 MODEL)
+    # SINKRONISASI CHECKPOINT MODEL DARI KODE TRAININ2.PY (SUDAH FIXED 4 MODEL)
     models_config = {
-        "tf_efficientnetv2_s": (lambda: StandaloneEfficientNetV2S(pretrained=False), "standalone_student_tf_efficientnetv2_s.pth", 224),
-        "coatnet_nano_rw_224": (lambda: StandaloneCoAtNet0(pretrained=False), "standalone_student_coatnet_nano_rw_224.pth", 224),
         "swin_tiny": (lambda: StandaloneSwinTiny(pretrained=False), "standalone_student_swin_tiny.pth", 224),
         "convnext_tiny": (lambda: StandaloneConvNeXtTiny(pretrained=False), "standalone_student_convnext_tiny.pth", 224),
         "maxvit_tiny": (lambda: StandaloneMaxViTTiny(pretrained=False), "standalone_student_maxvit_tiny.pth", 224),
