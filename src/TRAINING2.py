@@ -27,10 +27,10 @@ NUM_WORKERS = 2
 GLOBAL_LR = 5e-5
 HEAD_LR = 1e-4
 GLOBAL_WEIGHT_DECAY = 1e-3
-STUDENT_EPOCHS = 25
-EARLY_STOPPING_PATIENCE = 6
+STUDENT_EPOCHS = 20
+EARLY_STOPPING_PATIENCE = 20
 WARMUP_EPOCHS = 3
-COOLDOWN_SECONDS = 300
+COOLDOWN_SECONDS = 500
 
 CLASS_TO_IDX = {"real": 0, "inpainting": 1, "text2image": 2}
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -85,26 +85,6 @@ def get_val_transforms(target_size=TARGET_SIZE):
 # ============================================================
 # ARCHITECTURES, DATASET & UTILS (Sama Seperti Kode Anda)
 # ============================================================
-class StandaloneEfficientNetV2S(nn.Module):
-    """Model EfficientNetV2-S Murni (~24 Juta Parameter)"""
-    def __init__(self, num_classes=NUM_CLASSES, pretrained=True):
-        super().__init__()
-        # Diperbarui menjadi "tf_efficientnetv2_s" agar pretrained weights resmi dapat diunduh
-        self.model = timm.create_model("tf_efficientnetv2_s", pretrained=pretrained, num_classes=num_classes)
-
-    def forward(self, x): 
-        return self.model(x)
-
-class StandaloneCoAtNet0(nn.Module):
-    """Model CoAtNet Hybrid (~28 Juta Parameter)"""
-    def __init__(self, num_classes=NUM_CLASSES, pretrained=True):
-        super().__init__()
-        # Diubah ke 'coatnet_nano_rw_224' yang registrasi unduhannya dijamin aman dan stabil di semua versi timm
-        self.model = timm.create_model("coatnet_nano_rw_224", pretrained=pretrained, num_classes=num_classes)
-
-    def forward(self, x): 
-        return self.model(x)
-
 class StandaloneSwinTiny(nn.Module):
     def __init__(self, num_classes=NUM_CLASSES, pretrained=True):
         super().__init__()
@@ -328,11 +308,8 @@ def main():
     splits_dir = root_dir / "dataset" / "splits"
     pin_mem = (device.type == "cuda")
 
-    # Daftar eksperimen diperluas menjadi 6 model secara berurutan
+    # Daftar eksperimen berisi 4 model secara berurutan
     experiments = [
-        # Ganti name menjadi tf_efficientnetv2_s
-        {"name": "tf_efficientnetv2_s", "factory": lambda: StandaloneEfficientNetV2S(pretrained=True)},
-        {"name": "coatnet_nano_rw_224", "factory": lambda: StandaloneCoAtNet0(pretrained=True)},
         {"name": "swin_tiny", "factory": lambda: StandaloneSwinTiny(pretrained=True)},
         {"name": "convnext_tiny", "factory": lambda: StandaloneConvNeXtTiny(pretrained=True)},
         {"name": "maxvit_tiny", "factory": lambda: StandaloneMaxViTTiny(pretrained=True)},
@@ -373,7 +350,7 @@ def main():
             trigger_cooldown()
 
     print("\n" + "="*70)
-    print("[✓✓✓] PROSES LATIHAN SELURUH MODEL BARU (6 MODEL) SELESAI!")
+    print("[✓✓✓] PROSES LATIHAN SELURUH MODEL BARU (4 MODEL) SELESAI!")
     print("="*70)
 
 if __name__ == "__main__":
