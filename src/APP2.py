@@ -31,7 +31,7 @@ LABEL_DESCRIPTIONS = {
 
 CURRENT_FILE = Path(__file__).resolve()
 BASE_DIR = CURRENT_FILE.parent.parent if CURRENT_FILE.parent.name == "src" else CURRENT_FILE.parent
-MODEL_PATH = BASE_DIR / "models" / "standalone_student_swin_tiny.pth"
+MODEL_PATH = BASE_DIR / "models" / "standalone_student_maxvit_tiny.pth"
 
 # ============================================================
 # 2. KODE FRONTEND (HTML + CSS + JS) DIGABUNG DI SINI
@@ -41,7 +41,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detektor Gambar AI — Swin Tiny</title>
+    <title>Detektor Gambar AI — MaxViT Tiny</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -154,7 +154,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 <div class="container">
     <div class="header">
         <h1>Detektor Keaslian Gambar AI</h1>
-        <p>Didukung Arsitektur <strong>Swin-Tiny</strong> (Akurasi Uji: 97,67%)</p>
+        <p>Didukung Arsitektur <strong>MaxViT-Tiny</strong> (Akurasi Uji: 97,93%)</p>
     </div>
 
     <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
@@ -269,13 +269,13 @@ HTML_CONTENT = """<!DOCTYPE html>
 """
 
 # ============================================================
-# 3. DEFINISI ARSITEKTUR SWIN TINY & TRANSFORMASI
+# 3. DEFINISI ARSITEKTUR MAXVIT TINY & TRANSFORMASI
 # ============================================================
-class StandaloneSwinTiny(nn.Module):
+class StandaloneMaxViTTiny(nn.Module):
     def __init__(self, num_classes=NUM_CLASSES, pretrained=False):
         super().__init__()
         self.model = timm.create_model(
-            "swin_tiny_patch4_window7_224", 
+            "maxvit_tiny_tf_224", 
             pretrained=pretrained, 
             num_classes=num_classes
         )
@@ -299,12 +299,12 @@ ml_models = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[INFO] Memuat model Swin Tiny pada perangkat: {device}")
+    print(f"[INFO] Memuat model MaxViT Tiny pada perangkat: {device}")
     
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"File model tidak ditemukan di: {MODEL_PATH}")
 
-    model = StandaloneSwinTiny(num_classes=NUM_CLASSES, pretrained=False)
+    model = StandaloneMaxViTTiny(num_classes=NUM_CLASSES, pretrained=False)
     checkpoint = torch.load(MODEL_PATH, map_location=device)
     state_dict = checkpoint["model_state_dict"] if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint else checkpoint
     
@@ -312,15 +312,15 @@ async def lifespan(app: FastAPI):
     model.to(device)
     model.eval()
     
-    ml_models["swin_tiny"] = model
+    ml_models["maxvit_tiny"] = model
     ml_models["device"] = device
     ml_models["transform"] = get_val_transforms()
-    print("[✓] Model Swin Tiny siap menerima permintaan!")
+    print("[✓] Model MaxViT Tiny siap menerima permintaan!")
     
     yield
     ml_models.clear()
 
-app = FastAPI(title="AI Image Detector - Swin Tiny", lifespan=lifespan)
+app = FastAPI(title="AI Image Detector - MaxViT Tiny", lifespan=lifespan)
 
 # ============================================================
 # 5. ENDPOINT HALAMAN UTAMA & PREDIKSI API
@@ -341,7 +341,7 @@ async def predict_image(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Gambar rusak atau format tidak didukung.")
 
     device = ml_models["device"]
-    model = ml_models["swin_tiny"]
+    model = ml_models["maxvit_tiny"]
     transform = ml_models["transform"]
 
     input_tensor = transform(image).unsqueeze(0).to(device)
